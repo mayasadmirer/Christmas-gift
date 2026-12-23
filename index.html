@@ -103,25 +103,43 @@
       padding: 4px 12px;
       border-radius: 999px;
     }
-    body.is-admin .admin-pill { display: inline-block; }
+    body.is-admin-url .admin-pill { display: inline-block; }
 
     main { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: 8px 16px 24px; }
     .tab-section { display: none; animation: fadeIn 0.28s ease; }
     .tab-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .admin-box {
+    .auth-box, .admin-box {
       display: none;
-      background: rgba(15, 28, 42, 0.88);
+      background: rgba(15, 28, 42, 0.92);
       border: 1px dashed var(--gold);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 18px;
     }
-    body.is-admin .admin-box { display: block; }
-    .admin-box h3 { font-size: 0.95rem; color: var(--gold); margin-bottom: 10px; }
+    body.is-admin-url:not(.is-authed) .auth-box { display: block; }
+    body.is-admin-url.is-authed .admin-box { display: block; }
 
-    input[type="text"], textarea, select {
+    .auth-box h3, .admin-box h3 { font-size: 0.95rem; color: var(--gold); margin-bottom: 10px; }
+
+    .signout-row {
+      display: none;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    body.is-admin-url.is-authed .signout-row { display: flex; }
+    .signout-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"], textarea, select {
       width: 100%;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--card-border);
@@ -165,7 +183,7 @@
       cursor: pointer;
       z-index: 5;
     }
-    body.is-admin .delete-btn { display: inline-block; }
+    body.is-admin-url.is-authed .delete-btn { display: inline-block; }
 
     .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .photo-card {
@@ -337,11 +355,23 @@
   <header>
     <h1>Merry Christmas 🎄</h1>
     <p>A little corner of the internet made just for you</p>
-    <div class="admin-pill">✨ Admin Mode Active</div>
+    <div class="admin-pill" id="admin-pill">🔐 Admin Login Required</div>
     <div id="status-bar" class="status-bar"></div>
   </header>
 
   <main>
+    <!-- ADMIN LOGIN CARD (Shown only on ?admin=true before login) -->
+    <div class="auth-box" id="auth-box">
+      <h3>🔐 Sign In to Unlock Uploads</h3>
+      <input type="email" id="admin-email" value="admin@mayaadmirer.com" placeholder="Admin email" />
+      <input type="password" id="admin-pass" placeholder="Enter your Firebase admin password..." />
+      <button class="btn btn-gold" id="admin-login-btn">Sign In</button>
+    </div>
+
+    <div class="signout-row">
+      <button class="signout-btn" id="admin-logout-btn">Sign Out</button>
+    </div>
+
     <section id="tab-gallery" class="tab-section active">
       <div class="admin-box">
         <h3>📸 Add Photo to Gallery</h3>
@@ -434,6 +464,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
       getFirestore, collection, addDoc, onSnapshot,
       deleteDoc, doc, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -447,7 +480,10 @@
       appId: "1:3176144560:web:0c1e2d604a578f755b6575"
     };
 
+    const ADMIN_UID = "8M7gsacSX5Tv6ibyJ3E0hBuAbAJ3";
+
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     const statusBar = document.getElementById("status-bar");
@@ -462,9 +498,54 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    const isAdmin = params.get("admin") === "true" || params.has("admin");
-    if (isAdmin) document.body.classList.add("is-admin");
+    const isAdminUrl = params.get("admin") === "true" || params.has("admin");
+    if (isAdminUrl) document.body.classList.add("is-admin-url");
 
+    // AUTH STATE
+    const adminPill = document.getElementById("admin-pill");
+    const loginBtn = document.getElementById("admin-login-btn");
+    const logoutBtn = document.getElementById("admin-logout-btn");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.uid === ADMIN_UID) {
+        document.body.classList.add("is-authed");
+        adminPill.textContent = "✨ Admin Unlocked (admin@mayaadmirer.com)";
+      } else {
+        document.body.classList.remove("is-authed");
+        adminPill.textContent = "🔐 Admin Login Required";
+      }
+    });
+
+    loginBtn.addEventListener("click", async () => {
+      const email = document.getElementById("admin-email").value.trim();
+      const pass = document.getElementById("admin-pass").value;
+      if (!email || !pass) return setStatus("Enter your email and password.", "err");
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Signing in...";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          setStatus("Signed-in user does not match admin UID.", "err");
+        } else {
+          document.getElementById("admin-pass").value = "";
+          setStatus("Signed in! You can upload and edit anytime.", "ok");
+        }
+      } catch (err) {
+        setStatus("Login failed: " + err.message, "err");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Sign In";
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      setStatus("Signed out.", "ok");
+    });
+
+    // TABS
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -487,9 +568,7 @@
             canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            if (dataUrl.length > 850000) {
-              dataUrl = canvas.toDataURL("image/jpeg", 0.42);
-            }
+            if (dataUrl.length > 850000) dataUrl = canvas.toDataURL("image/jpeg", 0.42);
             if (dataUrl.length > 980000) {
               reject(new Error("Photo is still too large for Firestore after compression."));
               return;
@@ -533,7 +612,7 @@
         });
         fileInput.value = "";
         captionInput.value = "";
-        setStatus("Photo saved to Firestore & synced across devices.", "ok");
+        setStatus("Photo saved & synced across devices.", "ok");
       } catch (err) {
         setStatus("Upload failed: " + err.message, "err");
       } finally {
@@ -578,7 +657,7 @@
           galleryContainer.appendChild(card);
         });
       },
-      (err) => setStatus("Firestore read error (check rules/project): " + err.message, "err")
+      (err) => setStatus("Firestore read error: " + err.message, "err")
     );
 
     // LETTERS
