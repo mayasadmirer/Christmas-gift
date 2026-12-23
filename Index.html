@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #09131e;
+      --bg-bottom: #13273a;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --gold: #f5c96b;
+      --gold-soft: rgba(245, 201, 107, 0.2);
+      --red: #c93b4b;
+      --pine: #1e4d3b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --paper: #fdf6e9;
+      --paper-ink: #2c1e16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 95px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Falling Snow Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Twinkling String Lights */
+    .lights {
+      display: flex;
+      justify-content: space-around;
+      padding: 0 8px;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .bulb {
+      width: 10px;
+      height: 16px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      margin-top: -3px;
+      animation: glow 2s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ff5964; box-shadow: 0 2px 12px #ff5964; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffca3a; box-shadow: 0 2px 12px #ffca3a; animation-delay: 0.5s; }
+    .bulb:nth-child(4n+3) { background: #8ac926; box-shadow: 0 2px 12px #8ac926; animation-delay: 1s; }
+    .bulb:nth-child(4n+4) { background: #4cc9f0; box-shadow: 0 2px 12px #4cc9f0; animation-delay: 1.5s; }
+
+    @keyframes glow {
+      from { opacity: 0.45; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 20px 18px 14px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold);
+      text-shadow: 0 2px 14px rgba(245, 201, 107, 0.35);
+      letter-spacing: 0.3px;
+    }
+    header p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .admin-pill {
+      display: none;
+      margin-top: 10px;
+      background: rgba(201, 59, 75, 0.25);
+      border: 1px solid #ff6b7a;
+      color: #ffd6da;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    body.is-admin .admin-pill {
+      display: inline-block;
+    }
+
+    /* Main Container */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 8px 16px 24px;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Admin Panels */
+    .admin-box {
+      display: none;
+      background: rgba(15, 28, 42, 0.85);
+      border: 1px dashed var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+    body.is-admin .admin-box {
+      display: block;
+    }
+    .admin-box h3 {
+      font-size: 0.95rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+    input[type="file"] {
+      width: 100%;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--red), #a82837);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, #eab349, #c98f24);
+      color: #1a1205;
+    }
+
+    .delete-btn {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(185, 28, 28, 0.9);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 5;
+    }
+    body.is-admin .delete-btn {
+      display: inline-block;
+    }
+
+    /* TAB 1: GALLERY */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .photo-card {
+      position: relative;
+      background: #fff;
+      padding: 8px 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      color: #1e293b;
+      transition: transform 0.2s ease;
+    }
+    .photo-card:nth-child(odd) { transform: rotate(-1deg); }
+    .photo-card:nth-child(even) { transform: rotate(1deg); }
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      cursor: pointer;
+    }
+    .photo-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.2rem;
+      text-align: center;
+      margin-top: 6px;
+      color: #334155;
+      line-height: 1.1;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.92);
+      z-index: 50;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .lightbox p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      color: var(--gold);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* TAB 2: LETTERS & POEMS */
+    .letters-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .letter-card {
+      position: relative;
+      background: var(--paper);
+      color: var(--paper-ink);
+      border-radius: 14px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      border-left: 6px solid var(--red);
+    }
+    .letter-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--red);
+      background: rgba(201, 59, 75, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .letter-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      color: #1f140e;
+    }
+    .letter-body {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .letter-card.is-poem .letter-body {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.02rem;
+    }
+
+    /* TAB 3: PLANES / AVIATION LOUNGE */
+    .boarding-pass {
+      background: linear-gradient(135deg, #16324a, #0e2235);
+      border: 1px solid rgba(245, 201, 107, 0.4);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .bp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .bp-airline {
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+      font-size: 0.82rem;
+    }
+    .bp-route {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .airport-code {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .airport-name {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .plane-divider {
+      font-size: 1.5rem;
+      animation: flyBounce 2.5s ease-in-out infinite;
+    }
+    @keyframes flyBounce {
+      0%, 100% { transform: translateX(-4px) translateY(0); }
+      50% { transform: translateX(4px) translateY(-3px); }
+    }
+
+    /* Interactive Plane Mini-Game */
+    .radar-card {
+      background: #081814;
+      border: 1px solid #1f5c4b;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .radar-card h3 {
+      color: #6ee7b7;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .radar-card p {
+      font-size: 0.82rem;
+      color: #a7f3d0;
+      margin-bottom: 10px;
+    }
+    #plane-game {
+      width: 100%;
+      height: 180px;
+      background: radial-gradient(circle at center, #0e2e26 0%, #061310 100%);
+      border-radius: 12px;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      display: block;
+      touch-action: manipulation;
+    }
+
+    /* Plane Notes / Dispatch Feed */
+    .dispatch-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+    .dispatch-card h4 {
+      color: var(--gold);
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .dispatch-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: rgba(12, 23, 36, 0.92);
+      border: 1px solid rgba(245, 201, 107, 0.3);
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-btn .icon {
+      font-size: 1.25rem;
+    }
+    .nav-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Christmas String Lights -->
+  <div class="lights">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <header>
+    <h1>Merry Christmas 🎄</h1>
+    <p>A little corner of the internet made just for you</p>
+    <div class="admin-pill">✨ Admin Mode Active</div>
+  </header>
+
+  <main>
+    <!-- TAB 1: GALLERY -->
+    <section id="tab-gallery" class="tab-section active">
+      <div class="admin-box">
+        <h3>📸 Add Photo to Gallery</h3>
+        <input type="file" id="photo-file" accept="image/*" />
+        <input type="text" id="photo-caption" placeholder="Short caption or memory..." />
+        <button class="btn" id="upload-photo-btn">Upload Photo</button>
+      </div>
+
+      <div id="gallery-container" class="gallery-grid">
+        <div class="empty-state" style="grid-column: span 2;">Loading memories... ❄️</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LETTERS & POEMS -->
+    <section id="tab-letters" class="tab-section">
+      <div class="admin-box">
+        <h3>💌 Write a Letter or Poem</h3>
+        <select id="letter-type">
+          <option value="Letter">Christmas Letter</option>
+          <option value="Poem">Poem</option>
+        </select>
+        <input type="text" id="letter-title" placeholder="Title..." />
+        <textarea id="letter-body" rows="5" placeholder="Write your message here..."></textarea>
+        <button class="btn" id="save-letter-btn">Post Note</button>
+      </div>
+
+      <div id="letters-container" class="letters-list">
+        <div class="empty-state">Loading letters... ✉️</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PLANES / AVIATION -->
+    <section id="tab-planes" class="tab-section">
+      <!-- Boarding Pass Card -->
+      <div class="boarding-pass">
+        <div class="bp-header">
+          <span class="bp-airline">🎅 NORTH POLE AIRWAYS • FIRST CLASS</span>
+          <span style="font-size: 0.78rem; color: #cbd5e1;">DEC 25</span>
+        </div>
+        <div class="bp-route">
+          <div>
+            <div class="airport-code">YOU</div>
+            <div class="airport-name">Right Here</div>
+          </div>
+          <div class="plane-divider">✈️</div>
+          <div style="text-align: right;">
+            <div class="airport-code">XMAS</div>
+            <div class="airport-name">Winter Wonderland</div>
+          </div>
+        </div>
+        <div style="font-size: 0.82rem; color: var(--gold); margin-top: 8px; text-align: center;">
+          Clear skies, tailwinds, and a very Merry Christmas to my favorite aviation fan.
+        </div>
+      </div>
+
+      <!-- Mini Tap-to-Fly Game -->
+      <div class="radar-card">
+        <h3>🛫 Santa's Sleigh Escort</h3>
+        <p>Tap anywhere on the radar to keep the plane flying through the snow!</p>
+        <canvas id="plane-game"></canvas>
+      </div>
+
+      <!-- Admin box for custom plane notes/facts -->
+      <div class="admin-box">
+        <h3>🛩️ Add Plane Note / Fun Fact</h3>
+        <input type="text" id="plane-title" placeholder="Title (e.g. Flight Log #1 or Plane Fact)" />
+        <textarea id="plane-body" rows="3" placeholder="Write something plane-related for her..."></textarea>
+        <button class="btn btn-gold" id="save-plane-btn">Add to Flight Log</button>
+      </div>
+
+      <div id="planes-container"></div>
+    </section>
+  </main>
+
+  <!-- Photo Fullscreen Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Memory" />
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <!-- Bottom 3 Tabs -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="tab-gallery">
+      <span class="icon">📸</span>
+      <span>Gallery</span>
+    </button>
+    <button class="nav-btn" data-target="tab-letters">
+      <span class="icon">💌</span>
+      <span>Letters</span>
+    </button>
+    <button class="nav-btn" data-target="tab-planes">
+      <span class="icon">✈️</span>
+      <span>Sky Lounge</span>
+    </button>
+  </nav>
+
+  <!-- Firebase & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot,
+      deleteDoc, doc, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAy22dvDgoONtLX7Ar61Rl5gfrzR8VhRts",
+      authDomain: "christmas-site-29036.firebaseapp.com",
+      projectId: "christmas-site-29036",
+      storageBucket: "christmas-site-29036.firebasestorage.app",
+      messagingSenderId: "3176144560",
+      appId: "1:3176144560:web:0c1e2d604a578f755b6575"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // 1. Check ?admin=true in URL
+    const params = new URLSearchParams(window.location.search);
+    const isAdmin = params.get("admin") === "true" || params.has("admin");
+    if (isAdmin) {
+      document.body.classList.add("is-admin");
+    }
+
+    // 2. Bottom Tab Switching
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
+
+    // Helper: Compress image so it fits cleanly in Firestore on the free Spark plan
+    function compressImage(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 3. GALLERY LOGIC
+    const galleryContainer = document.getElementById("gallery-container");
+    const uploadPhotoBtn = document.getElementById("upload-photo-btn");
+
+    uploadPhotoBtn.addEventListener("click", async () => {
+      const fileInput = document.getElementById("photo-file");
+      const captionInput = document.getElementById("photo-caption");
+      const file = fileInput.files[0];
+      if (!file) return alert("Pick a photo first!");
+
+      uploadPhotoBtn.disabled = true;
+      uploadPhotoBtn.textContent = "Uploading...";
+      try {
+        const base64Img = await compressImage(file);
+        await addDoc(collection(db, "photos"), {
+          image: base64Img,
+          caption: captionInput.value.trim(),
+          createdAt: serverTimestamp()
+        });
+        fileInput.value = "";
+        captionInput.value = "";
+      } catch (err) {
+        alert("Upload failed. Make sure Firestore Database is enabled in Test Mode! (" + err.message + ")");
+      } finally {
+        uploadPhotoBtn.disabled = false;
+        uploadPhotoBtn.textContent = "Upload Photo";
+      }
+    });
+
+    onSnapshot(query(collection(db, "photos"), orderBy("createdAt", "desc")), (snap) => {
+      if (snap.empty) {
+        galleryContainer.innerHTML = `<div class="empty-state" style="grid-column: span 2;">No photos uploaded yet 🎄</div>`;
+        return;
+      }
+      galleryContainer.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <button class="delete-btn" data-id="${docSnap.id}">✕</button>
+          <img src="${data.image}" alt="Memory" />
+          ${data.caption ? `<div class="photo-caption">${escapeHtml(data.caption)}</div>` : ""}
+        `;
+        card.querySelector("img").addEventListener("click", () => {
+          document.getElementById("lightbox-img").src = data.image;
+          document.getElementById("lightbox-caption").textContent = data.caption || "";
+          document.getElementById("lightbox").classList.add("open");
+        });
+        card.querySelector(".delete-btn").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (confirm("Delete this photo?")) await deleteDoc(doc(db, "photos", docSnap.id));
+        });
+        galleryContainer.appendChild(card);
+      });
+    });
+
+    // 4. LETTERS & POEMS LOGIC
+    const lettersContainer = document.getElementById("letters-container");
+    const saveLetterBtn = document.getElementById("save-letter-btn");
+
+    saveLetterBtn.addEventListener("click", async () => {
+      const type = document.getElementById("letter-type").value;
+      const title = document.getElementById("letter-title").value.trim();
+      const body = document.getElementById("letter-body").value.trim();
+      if (!title || !body) return alert("Add both a title and your message!");
+
+      saveLetterBtn.disabled = true;
+      saveLetterBtn.textContent = "Posting...";
+      try {
+        await addDoc(collection(db, "letters"), {
+          type,
+          title,
+          body,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("letter-title").value = "";
+        document.getElementById("letter-body").value = "";
+      } catch (err) {
+        alert("Could not save: " + err.message);
+      } finally {
+        saveLetterBtn.disabled = false;
+        saveLetterBtn.textContent = "Post Note";
+      }
+    });
+
+    onSnapshot(query(collection(db, "letters"), orderBy("createdAt", "desc")), (snap) => {
+      if (snap.empty) {
+        lettersContainer.innerHTML = `<div class="empty-state">No letters written yet 💌</div>`;
+        return;
+      }
+      lettersContainer.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const card = document.createElement("div");
+        card.className = `letter-card ${data.type === "Poem" ? "is-poem" : ""}`;
+        card.innerHTML = `
+          <button class="delete-btn" data-id="${docSnap.id}">✕</button>
+          <span class="letter-tag">${escapeHtml(data.type || "Letter")}</span>
+          <h2>${escapeHtml(data.title)}</h2>
+          <div class="letter-body">${escapeHtml(data.body)}</div>
+        `;
+        card.querySelector(".delete-btn").addEventListener("click", async () => {
+          if (confirm("Delete this note?")) await deleteDoc(doc(db, "letters", docSnap.id));
+        });
+        lettersContainer.appendChild(card);
+      });
+    });
+
+    // 5. PLANES TAB NOTES LOGIC
+    const planesContainer = document.getElementById("planes-container");
+    const savePlaneBtn = document.getElementById("save-plane-btn");
+
+    const defaultPlaneFacts = [
+      {
+        title: "✈️ Holiday Aviation Fact #1",
+        body: "Commercial jets cruise around 35,000 feet where outside temperatures drop to -55°C—colder than the North Pole."
+      },
+      {
+        title: "🎄 NORAD Santa Tracker Tradition",
+        body: "Every Christmas Eve since 1955, North American Aerospace Defense radar systems have tracked a certain sleigh's flight path across the globe."
+      }
+    ];
+
+    savePlaneBtn.addEventListener("click", async () => {
+      const title = document.getElementById("plane-title").value.trim();
+      const body = document.getElementById("plane-body").value.trim();
+      if (!title || !body) return alert("Fill in both fields!");
+
+      savePlaneBtn.disabled = true;
+      try {
+        await addDoc(collection(db, "planes"), {
+          title,
+          body,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("plane-title").value = "";
+        document.getElementById("plane-body").value = "";
+      } catch (err) {
+        alert("Could not save: " + err.message);
+      } finally {
+        savePlaneBtn.disabled = false;
+      }
+    });
+
+    onSnapshot(query(collection(db, "planes"), orderBy("createdAt", "desc")), (snap) => {
+      planesContainer.innerHTML = "";
+      if (snap.empty) {
+        defaultPlaneFacts.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "dispatch-card";
+          div.innerHTML = `<h4>${item.title}</h4><p>${item.body}</p>`;
+          planesContainer.appendChild(div);
+        });
+        return;
+      }
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const div = document.createElement("div");
+        div.className = "dispatch-card";
+        div.innerHTML = `
+          <button class="delete-btn" data-id="${docSnap.id}">✕</button>
+          <h4>${escapeHtml(data.title)}</h4>
+          <p>${escapeHtml(data.body)}</p>
+        `;
+        div.querySelector(".delete-btn").addEventListener("click", async () => {
+          if (confirm("Delete this card?")) await deleteDoc(doc(db, "planes", docSnap.id));
+        });
+        planesContainer.appendChild(div);
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 6. BACKGROUND SNOWFALL
+    const snowCanvas = document.getElementById("snow-canvas");
+    const sCtx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+
+    for (let i = 0; i < 55; i++) {
+      flakes.push({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.6 + 1,
+        d: Math.random() * 0.8 + 0.3
+      });
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      sCtx.fillStyle = "rgba(255, 255, 255, 0.75)";
+      sCtx.beginPath();
+      for (const f of flakes) {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.015) * 0.4;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+      }
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    // 7. MINI PLANE RADAR GAME
+    const pCanvas = document.getElementById("plane-game");
+    const pCtx = pCanvas.getContext("2d");
+    let planeY = 90, velocity = 0, score = 0;
+    let stars = [{ x: 260, y: 60 }, { x: 420, y: 120 }];
+
+    function resizePlaneCanvas() {
+      const rect = pCanvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        pCanvas.width = rect.width;
+        pCanvas.height = 180;
+      }
+    }
+    window.addEventListener("resize", resizePlaneCanvas);
+    setTimeout(resizePlaneCanvas, 100);
+
+    pCanvas.addEventListener("pointerdown", () => {
+      velocity = -4.2;
+    });
+
+    function loopPlaneGame() {
+      if (pCanvas.width === 0) resizePlaneCanvas();
+      const w = pCanvas.width || 300;
+      const h = pCanvas.height || 180;
+
+      pCtx.clearRect(0, 0, w, h);
+
+      // Radar grid lines
+      pCtx.strokeStyle = "rgba(110, 231, 183, 0.12)";
+      pCtx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 40) {
+        pCtx.beginPath(); pCtx.moveTo(gx, 0); pCtx.lineTo(gx, h); pCtx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 40) {
+        pCtx.beginPath(); pCtx.moveTo(0, gy); pCtx.lineTo(w, gy); pCtx.stroke();
+      }
+
+      // Physics
+      velocity += 0.2;
+      planeY += velocity;
+      if (planeY < 18) { planeY = 18; velocity = 0; }
+      if (planeY > h - 18) { planeY = h - 18; velocity = -2.5; }
+
+      // Collectibles (Christmas Stars)
+      pCtx.font = "18px serif";
+      stars.forEach(st => {
+        st.x -= 2.2;
+        if (st.x < -20) {
+          st.x = w + Math.random() * 80;
+          st.y = 25 + Math.random() * (h - 50);
+        }
+        pCtx.fillText("⭐", st.x, st.y);
+        if (Math.abs(st.x - 45) < 22 && Math.abs(st.y - planeY) < 22) {
+          score++;
+          st.x = w + 60;
+          st.y = 25 + Math.random() * (h - 50);
+        }
+      });
+
+      // Draw Plane
+      pCtx.save();
+      pCtx.translate(45, planeY);
+      pCtx.rotate(Math.min(Math.max(velocity * 0.06, -0.4), 0.4));
+      pCtx.font = "24px serif";
+      pCtx.fillText("✈️", -12, 8);
+      pCtx.restore();
+
+      // Score HUD
+      pCtx.fillStyle = "#6ee7b7";
+      pCtx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
+      pCtx.fillText(`STARS COLLECTED: ${score}`, 12, 20);
+
+      requestAnimationFrame(loopPlaneGame);
+    }
+    loopPlaneGame();
+  </script>
+</body>
+</html>
