@@ -34,6 +34,110 @@
       position: relative;
     }
 
+    /* FULL-SCREEN INTRO DIALOGUE OVERLAY */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top, #1d5c44 0%, #0e3828 58%, #071e15 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .intro-overlay.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .intro-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 201, 107, 0.16);
+      border: 1px solid rgba(245, 201, 107, 0.5);
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .intro-header h2 {
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+      font-size: 1.55rem;
+    }
+    .dialogue-stack {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 270px;
+      perspective: 900px;
+    }
+    .dialogue-card {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #fdf6e9, #f5e6cc);
+      color: #25170f;
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    .dialogue-card.stack-1 { transform: translateY(10px) scale(0.96) rotate(1.5deg); z-index: 2; filter: brightness(0.94); pointer-events: none; }
+    .dialogue-card.stack-2 { transform: translateY(20px) scale(0.92) rotate(-2deg); z-index: 1; filter: brightness(0.88); pointer-events: none; }
+    .dialogue-card.stack-hidden { opacity: 0; transform: translateY(28px) scale(0.88); z-index: 0; pointer-events: none; }
+    .dialogue-card.active { transform: translateY(0) scale(1) rotate(0deg); z-index: 5; }
+    .dialogue-card.fly-away {
+      transform: translate3d(135%, -34%, 0) rotate(18deg) scale(0.94);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .dialogue-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+    .dialogue-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.28rem;
+      line-height: 1.48;
+      color: #1c110b;
+    }
+    .dialogue-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6b4e3d;
+    }
+    .dialogue-action {
+      background: linear-gradient(135deg, var(--red), #9b2230);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -199,10 +303,11 @@
       font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
-      z-index: 12;
+      z-index: 15;
     }
     body.is-admin-url.is-authed .delete-btn { display: inline-block; }
 
+    /* TAB 1: GALLERY WITH CURTAINS */
     .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .photo-card {
       position: relative;
@@ -211,8 +316,64 @@
       border-radius: 12px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       color: #1e293b;
+      overflow: hidden;
     }
-    .photo-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; cursor: pointer; }
+    .photo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #142230;
+    }
+    .photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+    .curtain-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      z-index: 6;
+      cursor: pointer;
+    }
+    .curtain-left, .curtain-right {
+      flex: 1;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #8f1d2c 0px,
+        #b82a3d 12px,
+        #761522 22px
+      );
+      border-bottom: 4px solid var(--gold);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .curtain-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      background: rgba(9, 19, 30, 0.86);
+      border: 1px solid var(--gold);
+      color: #ffe4a3;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+    .photo-stage.open .curtain-left { transform: translateX(-104%); }
+    .photo-stage.open .curtain-right { transform: translateX(104%); }
+    .photo-stage.open .curtain-label { opacity: 0; pointer-events: none; }
+    .photo-stage.open .curtain-overlay { pointer-events: none; }
+
     .photo-caption { font-family: 'Caveat', cursive; font-size: 1.2rem; text-align: center; margin-top: 6px; color: #334155; }
 
     .lightbox {
@@ -220,7 +381,7 @@
       position: fixed;
       inset: 0;
       background: rgba(5, 10, 18, 0.94);
-      z-index: 50;
+      z-index: 60;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -232,10 +393,7 @@
 
     /* TAB 2: ENVELOPE LETTERS & POEMS */
     .letters-list { display: flex; flex-direction: column; gap: 18px; }
-    .envelope-slot {
-      position: relative;
-      padding-top: 10px;
-    }
+    .envelope-slot { position: relative; padding-top: 10px; }
     .envelope-cover {
       position: relative;
       background: linear-gradient(155deg, #b83242, #8c1f2d);
@@ -245,7 +403,7 @@
       cursor: pointer;
       overflow: hidden;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.25s ease;
     }
     .envelope-cover::before {
       content: "";
@@ -269,17 +427,8 @@
       border-radius: 999px;
       margin-bottom: 8px;
     }
-    .envelope-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.25rem;
-      color: #fff;
-      padding-right: 28px;
-    }
-    .envelope-hint {
-      font-size: 0.8rem;
-      color: #fde68a;
-      margin-top: 6px;
-    }
+    .envelope-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: #fff; padding-right: 28px; }
+    .envelope-hint { font-size: 0.8rem; color: #fde68a; margin-top: 6px; }
 
     .letter-card {
       display: none;
@@ -303,13 +452,7 @@
       65% { opacity: 1; transform: translateY(-8px) scale(1.01); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .letter-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      padding-right: 28px;
-    }
+    .letter-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-right: 28px; }
     .letter-tag {
       display: inline-block;
       font-size: 0.72rem;
@@ -321,16 +464,7 @@
       padding: 3px 8px;
       border-radius: 6px;
     }
-    .tuck-btn {
-      background: rgba(44, 30, 22, 0.1);
-      color: var(--paper-ink);
-      border: none;
-      border-radius: 7px;
-      padding: 3px 9px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .tuck-btn { background: rgba(44, 30, 22, 0.1); color: var(--paper-ink); border: none; border-radius: 7px; padding: 3px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .letter-card h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin-bottom: 10px; color: #1f140e; }
     .letter-body { font-size: 0.96rem; line-height: 1.65; white-space: pre-wrap; }
     .letter-card.is-poem .letter-body { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.02rem; }
@@ -345,14 +479,7 @@
       text-align: center;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     }
-    .love-altitude-card .quote {
-      font-family: 'Playfair Display', serif;
-      font-style: italic;
-      font-size: 1.25rem;
-      line-height: 1.45;
-      color: #fff;
-      margin-bottom: 8px;
-    }
+    .love-altitude-card .quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.25rem; line-height: 1.45; color: #fff; margin-bottom: 8px; }
     .love-altitude-card .sub { font-size: 0.85rem; color: var(--gold); font-weight: 600; }
 
     .pack-card {
@@ -380,23 +507,8 @@
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    .foil-pack.ripped {
-      transform: scale(0.92) rotate(-3deg);
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-    }
-    .foil-badge {
-      display: inline-block;
-      background: rgba(9, 19, 30, 0.72);
-      color: var(--gold);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
+    .foil-pack.ripped { transform: scale(0.92) rotate(-3deg); opacity: 0; pointer-events: none; position: absolute; }
+    .foil-badge { display: inline-block; background: rgba(9, 19, 30, 0.72); color: var(--gold); font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
     .foil-title { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: #fff; }
     .foil-sub { font-size: 0.82rem; color: #fef3c7; margin-top: 8px; }
 
@@ -413,43 +525,16 @@
       animation: cardReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .collectible-card.revealed { display: block; }
-    @keyframes cardReveal {
-      from { opacity: 0; transform: translateY(18px) scale(0.94); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    @keyframes cardReveal { from { opacity: 0; transform: translateY(18px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .collectible-card img { width: 100%; height: 185px; object-fit: cover; display: block; }
     .collectible-body { padding: 14px 16px; }
-    .rarity-pill {
-      display: inline-block;
-      background: rgba(245, 201, 107, 0.2);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.9px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
+    .rarity-pill { display: inline-block; background: rgba(245, 201, 107, 0.2); border: 1px solid var(--gold); color: var(--gold); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.9px; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
     .collectible-body h4 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: #fff; }
-    .collectible-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin: 10px 0;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
+    .collectible-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; font-size: 0.78rem; color: var(--text-muted); }
     .collectible-stats div { background: rgba(255,255,255,0.06); padding: 6px 8px; border-radius: 8px; }
     .collectible-note { font-size: 0.84rem; color: #fde68a; font-style: italic; margin-bottom: 10px; }
 
-    .boarding-pass {
-      background: linear-gradient(135deg, #16324a, #0e2235);
-      border: 1px solid rgba(245, 201, 107, 0.4);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
+    .boarding-pass { background: linear-gradient(135deg, #16324a, #0e2235); border: 1px solid rgba(245, 201, 107, 0.4); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
     .bp-header { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(255, 255, 255, 0.25); padding-bottom: 10px; margin-bottom: 12px; }
     .bp-airline { font-weight: 700; color: var(--gold); letter-spacing: 1px; font-size: 0.82rem; }
     .bp-route { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
@@ -458,42 +543,14 @@
     .plane-divider { font-size: 1.5rem; animation: flyBounce 2.5s ease-in-out infinite; }
     @keyframes flyBounce { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px) translateY(-3px); } }
 
-    .radar-card {
-      background: #081814;
-      border: 1px solid #1f5c4b;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
+    .radar-card { background: #081814; border: 1px solid #1f5c4b; border-radius: 18px; padding: 16px; margin-bottom: 16px; text-align: center; }
     .radar-card h3 { color: #6ee7b7; font-size: 1rem; margin-bottom: 4px; }
     .radar-card p { font-size: 0.82rem; color: #a7f3d0; margin-bottom: 10px; }
-    #plane-game {
-      width: 100%;
-      height: 180px;
-      background: radial-gradient(circle at center, #0e2e26 0%, #061310 100%);
-      border-radius: 12px;
-      border: 1px solid rgba(110, 231, 183, 0.25);
-      display: block;
-      touch-action: manipulation;
-    }
-    .radar-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      gap: 10px;
-    }
+    #plane-game { width: 100%; height: 180px; background: radial-gradient(circle at center, #0e2e26 0%, #061310 100%); border-radius: 12px; border: 1px solid rgba(110, 231, 183, 0.25); display: block; touch-action: manipulation; }
+    .radar-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; }
     .radar-score-label { font-size: 0.82rem; color: #a7f3d0; font-weight: 600; }
 
-    .dispatch-card {
-      position: relative;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
+    .dispatch-card { position: relative; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
     .dispatch-card h4 { color: var(--gold); font-size: 0.98rem; margin-bottom: 4px; }
     .dispatch-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; white-space: pre-wrap; }
 
@@ -537,6 +594,15 @@
 </head>
 <body>
 
+  <!-- FULL-SCREEN INTRO DIALOGUE (ALWAYS SHOWS ON LOAD & REFRESH) -->
+  <div class="intro-overlay" id="intro-overlay">
+    <div class="intro-header">
+      <div class="intro-badge">🎄 Flight Briefing • Knorrie ❤️ Maya</div>
+      <h2>Tap to Fly Through</h2>
+    </div>
+    <div class="dialogue-stack" id="dialogue-stack"></div>
+  </div>
+
   <canvas id="snow-canvas"></canvas>
 
   <div class="lights">
@@ -566,7 +632,7 @@
       <button class="signout-btn" id="admin-logout-btn">Sign Out</button>
     </div>
 
-    <!-- TAB 1: GALLERY -->
+    <!-- TAB 1: GALLERY WITH CURTAINS -->
     <section id="tab-gallery" class="tab-section active">
       <div class="admin-box">
         <h3>📸 Add Photo to Gallery</h3>
@@ -579,7 +645,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: LETTERS & POEMS (ENVELOPES) -->
+    <!-- TAB 2: LETTERS & POEMS -->
     <section id="tab-letters" class="tab-section">
       <div class="admin-box">
         <h3>💌 Write a Letter or Poem</h3>
@@ -596,24 +662,21 @@
       </div>
     </section>
 
-    <!-- TAB 3: PLANES & COLLECTIBLE CARD PACK -->
+    <!-- TAB 3: PLANES & CARD PACK -->
     <section id="tab-planes" class="tab-section">
       <div class="love-altitude-card">
         <div class="quote">“My love for you is as big as your love for planes—never losing altitude, always chasing the horizon.”</div>
         <div class="sub">✈️ CLEARED FOR TAKEOFF • KNORRIE ❤️ MAYA</div>
       </div>
 
-      <!-- Rip-Open Collectible Card Pack -->
       <div class="pack-card">
         <h3>🎁 Christmas Aviation Card Pack</h3>
         <p>Tap or swipe across the foil pack to rip it open for Maya.</p>
-
         <div class="foil-pack" id="foil-pack" title="Tap or swipe to rip open">
           <div class="foil-badge">LIMITED CHRISTMAS DROP</div>
           <div class="foil-title">✈️ SKY DECK PACK</div>
           <div class="foil-sub">Tap or swipe to rip open →</div>
         </div>
-
         <div class="collectible-card" id="qantas-card">
           <img src="https://createdigital.org.au/wp-content/uploads/2020/07/qantas-retires-7474-feature.jpg" alt="Qantas Boeing 747-400" />
           <div class="collectible-body">
@@ -714,6 +777,60 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // STACKED INTRO DIALOGUE (ALWAYS SHOWS ON LOAD & REFRESH)
+    const introOverlay = document.getElementById("intro-overlay");
+    const dialogueStack = document.getElementById("dialogue-stack");
+    const introLines = [
+      { kicker: "Card 1 of 4", text: "Hey Maya… this Christmas I wanted to bring you a different kind of gift—one you can open anytime." },
+      { kicker: "Card 2 of 4", text: "A whole little corner of the sky built just for you: photos behind curtains, sealed letters, and a flight deck." },
+      { kicker: "Card 3 of 4", text: "Every mile we’re apart still loses to how big my love for you is—right up there with your love for planes." },
+      { kicker: "Card 4 of 4", text: "I love you, Maya. Merry Christmas—enjoy your flight." }
+    ];
+    let currentCardIndex = 0;
+    let cardEls = [];
+
+    function layoutDialogueStack() {
+      cardEls.forEach((card, i) => {
+        card.classList.remove("active", "stack-1", "stack-2", "stack-hidden");
+        if (card.classList.contains("fly-away")) return;
+        const offset = i - currentCardIndex;
+        if (offset === 0) card.classList.add("active");
+        else if (offset === 1) card.classList.add("stack-1");
+        else if (offset === 2) card.classList.add("stack-2");
+        else if (offset > 2) card.classList.add("stack-hidden");
+      });
+    }
+
+    function advanceDialogue() {
+      const card = cardEls[currentCardIndex];
+      if (!card) return;
+      card.classList.add("fly-away");
+      currentCardIndex++;
+      if (currentCardIndex >= introLines.length) {
+        setTimeout(() => introOverlay.classList.add("done"), 340);
+      } else {
+        layoutDialogueStack();
+      }
+    }
+
+    introLines.forEach((item, idx) => {
+      const isLast = idx === introLines.length - 1;
+      const card = document.createElement("div");
+      card.className = "dialogue-card";
+      card.innerHTML = `
+        <div class="dialogue-kicker">${item.kicker}</div>
+        <div class="dialogue-text">${item.text}</div>
+        <div class="dialogue-footer">
+          <span>Knorrie ❤️ Maya</span>
+          <button class="dialogue-action" type="button">${isLast ? "Enter Site ✈️" : "Next →"}</button>
+        </div>
+      `;
+      card.addEventListener("click", advanceDialogue);
+      dialogueStack.appendChild(card);
+      cardEls.push(card);
+    });
+    layoutDialogueStack();
 
     const statusBar = document.getElementById("status-bar");
     let statusTimer;
@@ -818,7 +935,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    // GALLERY
+    // GALLERY WITH CURTAINS
     const galleryContainer = document.getElementById("gallery-container");
     const uploadPhotoBtn = document.getElementById("upload-photo-btn");
 
@@ -862,10 +979,22 @@
           card.className = "photo-card";
           card.innerHTML = `
             <button class="delete-btn">✕</button>
-            <img src="${data.image}" alt="Memory" />
+            <div class="photo-stage">
+              <img src="${data.image}" alt="Memory" />
+              <div class="curtain-overlay">
+                <div class="curtain-left"></div>
+                <div class="curtain-right"></div>
+                <div class="curtain-label">🎭 Open Curtains</div>
+              </div>
+            </div>
             ${data.caption ? `<div class="photo-caption">${escapeHtml(data.caption)}</div>` : ""}
           `;
-          card.querySelector("img").addEventListener("click", () => {
+          const stage = card.querySelector(".photo-stage");
+          stage.querySelector(".curtain-overlay").addEventListener("click", () => {
+            stage.classList.add("open");
+          });
+          stage.querySelector("img").addEventListener("click", () => {
+            if (!stage.classList.contains("open")) return;
             document.getElementById("lightbox-img").src = data.image;
             document.getElementById("lightbox-caption").textContent = data.caption || "";
             document.getElementById("lightbox").classList.add("open");
@@ -940,9 +1069,7 @@
               <div class="letter-body">${escapeHtml(data.body)}</div>
             </div>
           `;
-          slot.querySelector(".envelope-cover").addEventListener("click", () => {
-            slot.classList.add("open");
-          });
+          slot.querySelector(".envelope-cover").addEventListener("click", () => slot.classList.add("open"));
           slot.querySelector(".tuck-btn").addEventListener("click", (e) => {
             e.stopPropagation();
             slot.classList.remove("open");
@@ -973,17 +1100,12 @@
     function ripPackOpen() {
       if (foilPack.classList.contains("ripped")) return;
       foilPack.classList.add("ripped");
-      setTimeout(() => {
-        qantasCard.classList.add("revealed");
-      }, 180);
+      setTimeout(() => qantasCard.classList.add("revealed"), 180);
     }
 
     foilPack.addEventListener("pointerdown", (e) => { packStartX = e.clientX; });
-    foilPack.addEventListener("pointerup", (e) => {
-      if (Math.abs(e.clientX - packStartX) > 25) ripPackOpen();
-    });
+    foilPack.addEventListener("pointerup", (e) => { if (Math.abs(e.clientX - packStartX) > 25) ripPackOpen(); });
     foilPack.addEventListener("click", ripPackOpen);
-
     resetPackBtn.addEventListener("click", () => {
       qantasCard.classList.remove("revealed");
       foilPack.classList.remove("ripped");
@@ -1104,14 +1226,9 @@
     let planeY = 90, velocity = 0, score = 0;
     let stars = [{ x: 260, y: 60 }, { x: 420, y: 120 }];
 
-    function syncScoreHud() {
-      radarScoreLabel.textContent = `Stars: ${score}`;
-    }
-
+    function syncScoreHud() { radarScoreLabel.textContent = `Stars: ${score}`; }
     resetScoreBtn.addEventListener("click", () => {
-      score = 0;
-      planeY = 90;
-      velocity = 0;
+      score = 0; planeY = 90; velocity = 0;
       stars = [{ x: 260, y: 60 }, { x: 420, y: 120 }];
       syncScoreHud();
     });
@@ -1167,4 +1284,4 @@
     loopPlaneGame();
   </script>
 </body>
-</html>
+</html
